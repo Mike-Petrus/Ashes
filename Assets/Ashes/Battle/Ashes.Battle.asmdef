@@ -1,0 +1,16 @@
+{
+    "name": "Ashes.Battle",
+    "rootNamespace": "",
+    "references": [
+        "GUID:a96b38c9fcadc57439ed75887516f4e6"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 public class BattleCommandExecutor : IBattleSystem
 {
     private BattleContext context;
@@ -5,6 +7,8 @@ public class BattleCommandExecutor : IBattleSystem
     private BattleCommand currentCommand;
     private int currentStepIndex;
     private CommandStep currentStep;
+
+    public ActorId? CurrentActorId => currentCommand?.ActorId;
 
     public BattleCommandExecutor(BattleContext ctx)
     {
@@ -49,6 +53,13 @@ public class BattleCommandExecutor : IBattleSystem
             return;
         }
 
+        // Abort remaining steps if the caster died mid-command (e.g. HPCost self-KO)
+        if (!context.Actors.TryGetActor(currentCommand.ActorId, out var actor) || !actor.IsAlive)
+        {
+            FinishCommand();
+            return;
+        }
+
         currentStep = currentCommand.Steps[currentStepIndex];
 
         if (currentStep == null)
@@ -57,7 +68,6 @@ public class BattleCommandExecutor : IBattleSystem
         }
 
         context.Events.Publish(new CommandStepStartedEvent(currentStep));
-
         currentStep.Start(context);
 
         // Handle steps that finish immediately
@@ -99,42 +109,73 @@ public class BattleCommandExecutor : IBattleSystem
 
     private void EvaluatePursuitCommand(BattleCommand command)
     {
-        BattleActor sourceActor = context.Actors.GetActor(command.ActorId);
-        BattleActor targetActor;
-        SimVector3 destination;
-        TargetInfo targetInfo;
+        if (!context.Actors.TryGetActor(command.ActorId, out var sourceActor) || !sourceActor.IsAlive) return;
 
         // 1. Extract steps to determine intent
-        MoveStep ogMove = null;
         AbilityStep ogAbility = null;
 
         foreach (CommandStep step in command.Steps)
         {
-            if (step is MoveStep moveStep)
-            {
-                ogMove = moveStep;
-            }
             if (step is AbilityStep abilityStep)
             {
                 ogAbility = abilityStep;
+                break;
             }
         }
 
-        // This should never really happen... Unless we change "Wait" to "Follow"
-        // when Pursuit = ON in Phase 2
-        if (ogAbility == null)
-        {
-            destination = ogMove != null ? ogMove.Destination : sourceActor.Position;
-        }
+        if (ogAbility == null) return;
+
+        // Release stale reservation from queue time before computing fresh destination
+        context.Position.ClearReservation(command.ActorId);
+
+        var ability = ogAbility.Ability;
+        var targetInfo = ogAbility.TargetInfo;
+        bool isFollow = ability is DummyAbility dummy && dummy.AbilityId == "system_follow";
+
+        SimVector3 newDest = sourceActor.Position;
+        List<SimVector3> newPath = new List<SimVector3>();
+        var rebuiltSteps = new List<CommandStep>();
         
         // ---- package regular move + wait ; return;
-
-        targetInfo = ogAbility.TargetInfo;
-
         if (targetInfo.TargetActor.HasValue)
         {
-            targetActor = context.Actors.GetActor(targetInfo.TargetActor.Value);
-            destination = targetActor.Position;
+            if (!context.Actors.TryGetActor(targetInfo.TargetActor.Value, out var targetActor) || (!targetActor.IsAlive && !ability.CanTargetDead))
+            {
+                // Target died before our turn: skip movement and let AbilityStep fizzle & refund ATB
+                rebuiltSteps.Add(ogAbility);
+                command.OverwriteSteps(rebuiltSteps);
+                return;
+            }
+
+            // Only recalculate a move if we aren't already in range
+            if (isFollow || !context.Range.IsInRange(sourceActor.Position, sourceActor.Radius, ability, targetInfo))
+            {
+                if (TacticalPathfindingUtility.TryCalculateMoveDestination(
+                    sourceActor, targetActor, ability, context, out var validDest, out var validPath))
+                {
+                    newDest = validDest;
+                    newPath = validPath;
+                }
+                else
+                {
+                    var testPoints = TacticalPathfindingUtility.GetTestPoints(sourceActor, targetActor);
+                    var fallbackGoal = testPoints.Count > 0 ? testPoints[0] : targetActor.Position;
+                    newDest = TacticalPathfindingUtility.CalculatePartialMove(sourceActor, fallbackGoal, context, out newPath);
+                }
+            }
         }
+        else if (!context.Range.IsInRange(sourceActor.Position, sourceActor.Radius, ability, targetInfo))
+        {
+            newDest = TacticalPathfindingUtility.CalculatePartialMove(sourceActor, targetInfo.TargetPosition, context, out newPath);
+        }
+
+        if (newPath != null && newPath.Count >= 2 && SimVector3.Distance(sourceActor.Position, newDest) > 0.1f)
+        {
+            context.Position.ReserveSpace(command.ActorId, newDest);
+            rebuiltSteps.Add(new MoveStep(command.ActorId, newDest, newPath));
+        }
+
+        rebuiltSteps.Add(ogAbility);
+        command.OverwriteSteps(rebuiltSteps);
     }
 }

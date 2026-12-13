@@ -4,6 +4,7 @@ public class BattleActionQueue
 {
     private BattleEventBus events;
     private Queue<BattleCommand> queue = new();
+    private readonly Dictionary<ActorId, int> queuedActorCounts = new();
 
     public BattleActionQueue(BattleEventBus eventBus)
     {
@@ -13,26 +14,36 @@ public class BattleActionQueue
 
     private void OnCommandBuilt(CommandBuiltEvent e)
     {
-        queue.Enqueue(e.Command);
+        Enqueue(e.Command);
     }
 
     public void Enqueue(BattleCommand command)
     {
         queue.Enqueue(command);
+        queuedActorCounts.TryGetValue(command.ActorId, out int count);
+        queuedActorCounts[command.ActorId] = count + 1;
     }
 
     public BattleCommand Dequeue()
     {
-        if (queue.Count == 0)
-        {
-            return null;
-        }
+        if (queue.Count == 0) return null;
 
-        return queue.Dequeue();
+        var command = queue.Dequeue();
+        if (queuedActorCounts.TryGetValue(command.ActorId, out int count))
+        {
+            if (count <= 1) queuedActorCounts.Remove(command.ActorId);
+            else queuedActorCounts[command.ActorId] = count - 1;
+        }
+        return command;
     }
 
     public bool HasCommands()
     {
         return queue.Count > 0;
+    }
+
+    public bool HasQueuedCommand(ActorId actorId)
+    {
+        return queuedActorCounts.ContainsKey(actorId);
     }
 }

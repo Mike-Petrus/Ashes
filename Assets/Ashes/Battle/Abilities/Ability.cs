@@ -40,7 +40,7 @@ public abstract class Ability
         // 3. Fire the events for the EffectPipeline
         foreach (var targetId in targets)
         {
-            var effectContext = new EffectContext(context.SourceId, targetId);
+            var effectContext = new EffectContext(context.SourceId, targetId, this.AbilityId);
             context.Events.Publish(new EffectRequestEvent(effectContext, Effects));
         }
     }

@@ -229,18 +229,24 @@ public class TargetingFreeAimState : IInputState
             {
                 context.Builder.AddStep(new MoveStep(context.ActiveActorId.Value, destination, currentPreviewPath));
             }
-        }
-
-        context.Builder.AddStep(new AbilityStep(context.ActiveActorId.Value, context.SelectedAbility, targetInfo));
-
-        // Is Command complete?
-        if (context.Builder.Size >= 2)
-        {
+            
+            // 3. Add the Ability and Submit 
+            context.Builder.AddStep(new AbilityStep(context.ActiveActorId.Value, context.SelectedAbility, targetInfo));
             context.SubmitCommand();
         }
         else
         {
-            context.ChangeState(new RootMenuPhase2State());
+            context.Builder.AddStep(new AbilityStep(context.ActiveActorId.Value, context.SelectedAbility, targetInfo));
+
+            // Is Command complete?
+            if (context.Builder.Size >= 2)
+            {
+                context.SubmitCommand();
+            }
+            else
+            {
+                context.ChangeState(new RootMenuPhase2State());
+            }
         }
     }
 

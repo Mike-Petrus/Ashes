@@ -23,7 +23,7 @@ public class MoveStep : CommandStep
         start = ctx.Actors.GetActor(actorId).Position;
 
         context.Events.Subscribe<MoveCompletedEvent>(OnMoveCompleted);
-        context.Events.Publish(new MoveRequestEvent(actorId, start, destination)); // TODO: Add cached path
+        context.Events.Publish(new MoveRequestEvent(actorId, start, destination, CachedPath));
     }
 
     private void OnMoveCompleted(MoveCompletedEvent e)

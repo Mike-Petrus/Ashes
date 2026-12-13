@@ -12,6 +12,7 @@ public class BasicAIProcessor : IAIProcessor
         // 1. Find a target
         ActorId? bestTarget = null;
         SimVector3? plannedMoveDestination = null;
+        List<SimVector3> plannedMovePath = null;
 
         Ability defaultAbility = GetDefaultAbility(actor.Abilities);
 
@@ -34,13 +35,14 @@ public class BasicAIProcessor : IAIProcessor
                     lowestHP = target.Stats.CurrentHP;
                     closestDist = distance;
                     plannedMoveDestination = null;
+                    plannedMovePath = null;
                     canAttackWithoutMoving = true;
                 }
             }
             // 2. If can't attack without moving, is there a path to this target?
             else if (!canAttackWithoutMoving)
             {
-                if (TacticalPathfindingUtility.TryCalculateMoveDestination(actor, target, defaultAbility, simulation.BattleContext, out SimVector3 validDest))
+                if (TacticalPathfindingUtility.TryCalculateMoveDestination(actor, target, defaultAbility, simulation.BattleContext, out SimVector3 validDest, out List<SimVector3> validPath))
                 {
                     if (target.Stats.CurrentHP < lowestHP)
                     {
@@ -48,6 +50,7 @@ public class BasicAIProcessor : IAIProcessor
                         lowestHP = target.Stats.CurrentHP;
                         closestDist = distance;
                         plannedMoveDestination = validDest;
+                        plannedMovePath = validPath;
                     }
                 }
                 // 3. If can't reach any target, is this the closest target? 
@@ -62,16 +65,16 @@ public class BasicAIProcessor : IAIProcessor
                     List<SimVector3> testPoints = TacticalPathfindingUtility.GetTestPoints(actor, target);
                     SimVector3 closestMoveTarget = testPoints.Count > 0 ? testPoints[0] : target.Position;
 
-                    plannedMoveDestination = TacticalPathfindingUtility.CalculatePartialMove(actor, closestMoveTarget, simulation.BattleContext);
+                    plannedMoveDestination = TacticalPathfindingUtility.CalculatePartialMove(actor, closestMoveTarget, simulation.BattleContext, out List<SimVector3> partialPath);
+                    plannedMovePath = partialPath;
                 }
             }
         }
 
         if (plannedMoveDestination.HasValue && SimVector3.Distance(actor.Position, plannedMoveDestination.Value) > 0.1f)
         {
-            builder.AddStep(new MoveStep(actorId, plannedMoveDestination.Value));
+            builder.AddStep(new MoveStep(actorId, plannedMoveDestination.Value, plannedMovePath));
         }
-
 
         if (bestTarget.HasValue)
         {

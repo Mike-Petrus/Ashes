@@ -89,8 +89,11 @@ public class ActorView : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (events != null)
+        { 
         // Add unsubscription later when we have a cached event bus
         events.Unsubscribe<ActorMovedEvent>(OnActorMoved);
         events.Unsubscribe<UpdateActorGhostEvent>(OnUpdateGhost);
+        }
     }
 }

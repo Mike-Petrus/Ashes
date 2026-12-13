@@ -1,4 +1,10 @@
 ﻿<Solution>
+  <Project Path="Ashes.Battle.csproj" />
+  <Project Path="Ashes.Core.csproj" />
+  <Project Path="QuickOutline.csproj" />
+  <Project Path="Ashes.Presentation.csproj" />
+  <Project Path="Ashes.Adapters.csproj" />
+  <Project Path="Ashes.Bootstrap.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>

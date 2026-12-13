@@ -1,4 +1,4 @@
-# Ashes (v0.0.1 — Playable Prototype)
+# Ashes (v0.0.101 — Playable Prototype)
 
 This repository contains a prototype battle system for a turn-based RPG that combines an ATB system with gridless, spatial positioning.
 

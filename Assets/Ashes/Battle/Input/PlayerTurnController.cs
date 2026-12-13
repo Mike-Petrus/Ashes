@@ -44,6 +44,7 @@ public class PlayerTurnController
         }
 
         ChangeState(new IdleState());
+        Simulation.Events.Subscribe<ActorDiedEvent>(OnActorDied);
     }
 
     // --- STATE MACHINE ---
@@ -98,6 +99,10 @@ public class PlayerTurnController
                 if (Simulation.PositionSystem.IsSpaceOccupied(moveStep.Destination, activeActor.Radius, ActiveActorId.Value))
                 {
                     // Error: Destination taken while deciding
+                    Simulation.Events.Publish(new PlayerFeedbackEvent("Destination occupied!"));
+                    Builder.Clear();
+                    Simulation.Events.Publish(new PlayerCommandEndedEvent(ActiveActorId.Value));
+                    ResetController();
                     return;
                 }
 
@@ -165,5 +170,15 @@ public class PlayerTurnController
         ChangeState(new IdleState(), false);
         
         ActiveActorId = null;
+    }
+
+    private void OnActorDied(ActorDiedEvent e)
+    {
+        if (ActiveActorId.HasValue && ActiveActorId.Value == e.ActorId)
+        {
+            Simulation.Events.Publish(new PlayerCommandEndedEvent(e.ActorId));
+            Builder.Clear();
+            ResetController();
+        }
     }
 }

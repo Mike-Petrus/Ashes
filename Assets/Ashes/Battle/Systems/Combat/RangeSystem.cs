@@ -33,7 +33,7 @@ public class RangeSystem
         if (targetInfo.TargetActor.HasValue)
         {
             var targetActor = actors.GetActor(targetInfo.TargetActor.Value);
-            if (targetActor == null || !targetActor.IsAlive)
+            if (targetActor == null || (ability.CanTargetDead ? targetActor.IsAlive : !targetActor.IsAlive))
             {
                 errorMessage = "Invalid Target!";
                 return false;
@@ -53,8 +53,7 @@ public class RangeSystem
 
         if (targetInfo.TargetActor.HasValue)
         {
-            var targetActor = actors.GetActor(targetInfo.TargetActor.Value);
-            effectiveDistance = Math.Max(0, distance - (sourceRadius + targetActor.Radius));
+            effectiveDistance = Math.Max(0, distance - (sourceRadius + targetRadius));
         }
         else
         {

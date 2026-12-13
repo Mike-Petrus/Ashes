@@ -42,13 +42,11 @@ public class BattleInputManager : MonoBehaviour
     // We only use Update for reading the continuous analog float values
     public void Update()
     {
-        // if (controller == null || controller.CurrentState is IdleState)
-        // {
-        //     return;
-        // }
+        if (controller == null || inputControls == null) return;
 
         float deadzoneSqr = 0.0625f; // 25% deadzone
 
+        // Camera orbit & zoom work in all states (including Idle)
         if (cameraController != null)
         {
             // 1. PROCESS RIGHT STICK (CAMERA ORBIT)
@@ -58,17 +56,19 @@ public class BattleInputManager : MonoBehaviour
                 cameraController.RotateCamera(rightStick.x, rightStick.y, Time.deltaTime);
             }
 
-            // 2. PROCESS ZOOM BUTTONS (CONTINUOUS HOLD)
-            float zoomIn = inputControls.Battle.ZoomIn.ReadValue<float>();
-            float zoomOut = inputControls.Battle.ZoomOut.ReadValue<float>();
-            
-            float zoomInput = zoomIn - zoomOut;
-            
+            float zoomInput = inputControls.Battle.ZoomIn.ReadValue<float>() - inputControls.Battle.ZoomOut.ReadValue<float>();
             if (Mathf.Abs(zoomInput) > 0.01f)
             {
                 cameraController.ZoomCamera(zoomInput, Time.deltaTime);
             }
         }
+
+        // Only move cursor & edge-pan during active spatial targeting states
+        bool isSpatialTargeting = controller.CurrentState is TargetingMoveState
+            || controller.CurrentState is TargetingFreeAimState
+            || controller.CurrentState is TargetingActorState;
+
+        if (!isSpatialTargeting) return;
 
         // 2. PROCESS LEFT STICK (CURSOR) WITH CAMERA TRANSLATION
         Vector2 leftStick = inputControls.Battle.CursorMove.ReadValue<Vector2>();

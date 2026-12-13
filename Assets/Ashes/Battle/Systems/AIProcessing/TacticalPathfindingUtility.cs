@@ -5,7 +5,13 @@ public static class TacticalPathfindingUtility
 {
     public static bool TryCalculateMoveDestination(BattleActor actor, BattleActor target, Ability ability, BattleContext context, out SimVector3 destination)
     {
+        return TryCalculateMoveDestination(actor, target, ability, context, out destination, out _);
+    }
+
+    public static bool TryCalculateMoveDestination(BattleActor actor, BattleActor target, Ability ability, BattleContext context, out SimVector3 destination, out List<SimVector3> resultPath)
+    {
         destination = actor.Position;
+        resultPath = new List<SimVector3>();
         float maxMoveDist = actor.Stats.MoveDistance;
 
         List<SimVector3> testPoints = GetTestPoints(actor, target);
@@ -52,6 +58,7 @@ public static class TacticalPathfindingUtility
                 if (ability == null || context.Range.IsInRange(currentPos, actor.Radius, ability, targetInfo))
                 {
                     destination = currentPos;
+                    resultPath = path;
                     return true;
                 }
             }
@@ -59,9 +66,15 @@ public static class TacticalPathfindingUtility
 
         return false;
     }
-
+    
     public static SimVector3 CalculatePartialMove(BattleActor actor, SimVector3 targetPos, BattleContext context)
     {
+        return CalculatePartialMove(actor, targetPos, context, out _);
+    }
+
+    public static SimVector3 CalculatePartialMove(BattleActor actor, SimVector3 targetPos, BattleContext context, out List<SimVector3> resultPath)
+    {
+        resultPath = new List<SimVector3>();
         var path = context.Path.FindPath(actor.Position, targetPos, actor.Radius);
         SimVector3 destination = actor.Position;
 
@@ -100,6 +113,7 @@ public static class TacticalPathfindingUtility
         {
             if (!context.Position.IsSpaceOccupied(traversedNodes[i], actor.Radius, actor.Id))
             {
+                resultPath = traversedNodes.GetRange(0, i + 1);
                 return traversedNodes[i];
             }
         }

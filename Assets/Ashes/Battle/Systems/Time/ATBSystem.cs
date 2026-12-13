@@ -58,10 +58,9 @@ public class ATBSystem : IBattleSystem
 
     private void OnATBChangeRequest(ATBChangeRequestEvent request)
     {
-        var modifiedActor = actors.GetActor(request.ActorId);
-
-        if (modifiedActor == null || !modifiedActor.IsAlive)
+        if (!actors.TryGetActor(request.ActorId, out var modifiedActor) || !modifiedActor.IsAlive)
         {
+            events.Publish(new ATBRequestCompletedEvent(request.ActorId, 0f, request.IsNegative));
             return;
         }
 

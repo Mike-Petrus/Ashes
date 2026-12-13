@@ -21,8 +21,9 @@ public class PartyMemberUIController : MonoBehaviour
     public float ActivePopOutX = 35f; // Slide out even further when confirming commands!
     public float SlideSpeed = 15f;
 
-    private ActorId trackedActorId;
     private BattleActor actor;
+    private ActorId trackedActorId;
+    private BattleEventBus events;
     private UIThemeSO theme;
     private float targetX = 0f;
 
@@ -32,6 +33,7 @@ public class PartyMemberUIController : MonoBehaviour
 
         actor = battleActor;
         trackedActorId = actor.Id;
+        events = battleEvents;
         theme = globalTheme;
 
         NameText.text = actor.Name;
@@ -151,5 +153,20 @@ public class PartyMemberUIController : MonoBehaviour
         {
             ATBFillImage.color = theme.ATBReady; // Turn green when ready!
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (events == null) return;
+    
+        events.Unsubscribe<ResourceConsumedEvent>(OnResourceConsumed);
+        events.Unsubscribe<DamageAppliedEvent>(OnDamageApplied);
+        events.Unsubscribe<HealAppliedEvent>(OnHealApplied);
+        events.Unsubscribe<ATBChangedEvent>(OnATBChanged);
+    
+        events.Unsubscribe<PartyMemberHoveredEvent>(OnPartyHovered);
+        events.Unsubscribe<PlayerCommandStartedEvent>(OnCommandStarted);
+        events.Unsubscribe<PlayerCommandEndedEvent>(OnCommandEnded);
+        events.Unsubscribe<ActorReadyEvent>(OnActorReady);
     }
 }

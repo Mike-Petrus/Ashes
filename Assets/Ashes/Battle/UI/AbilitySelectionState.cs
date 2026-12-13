@@ -11,7 +11,7 @@ public class AbilitySelectionState : IInputState, IMenuState
     private List<string> menuOptions = new();
     private List<Ability> availableAbilities = new();
     
-    private int columns = 3; // Define our grid size. TODO: Decide final size later
+    private int columns = 1; // Define our grid size. TODO: Decide final size later NOTE: Probably 3, but for now use 1
 
     public AbilitySelectionState(string abilityCategory)
     {
@@ -88,7 +88,7 @@ public class AbilitySelectionState : IInputState, IMenuState
 
                 if (CurrentIndex < minInRow)
                 {
-                    CurrentIndex += maxInRow; // Wrap to right
+                    CurrentIndex = maxInRow; // Wrap to right
                 }
                 BroadcastHoverEvent(context);
 
@@ -102,6 +102,8 @@ public class AbilitySelectionState : IInputState, IMenuState
                 {
                     CurrentIndex %= columns; // Wrap to top
                 }
+                BroadcastHoverEvent(context);
+
                 break;
 
             case InputButton.Up:
@@ -118,6 +120,8 @@ public class AbilitySelectionState : IInputState, IMenuState
                         CurrentIndex += columns;
                     }
                 }
+                BroadcastHoverEvent(context);
+
                 break;
 
             case InputButton.Confirm:
@@ -148,7 +152,7 @@ public class AbilitySelectionState : IInputState, IMenuState
             if (!req.MeetsRequirement(context.ActiveActorId.Value, context.Simulation.BattleContext))
             {
                 canCast = false;
-                return;
+                break;
             }
         }
 

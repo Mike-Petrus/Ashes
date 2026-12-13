@@ -298,6 +298,9 @@ public class CursorVFXController : MonoBehaviour
 
     private void OnDestroy()
     {
-        simulation.Events.Unsubscribe<CursorMovedEvent>(OnCursorMoved);
+        if (simulation != null && simulation.Events != null)
+        {
+            simulation.Events.Unsubscribe<CursorMovedEvent>(OnCursorMoved);
+        }
     }
 }

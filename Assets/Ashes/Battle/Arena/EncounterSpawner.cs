@@ -34,7 +34,7 @@ public class EncounterSpawner
             SimVector3 targetSpawn = partyBaseLine +  (arena.DivisionAxis * formationOffsets[i] * partySpacing);
             targetSpawn = mapValidator.GetNearestValidPosition(targetSpawn, 4f);
 
-            var actor = new BattleActor(new ActorId(nextActorId), roster[i].CharacterName, roster[i].BaseStats, targetSpawn, 1.0f, ActorFaction.Party);
+            var actor = new BattleActor(new ActorId(nextActorId), roster[i].CharacterName, roster[i].BaseStats.CloneForBattle(), targetSpawn, 1.0f, ActorFaction.Party);
 
             // Everyone gets attack
             actor.Abilities.UnlockAbility(new BasicAttackAbility());
