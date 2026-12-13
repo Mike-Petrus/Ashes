@@ -44,7 +44,7 @@ public class BattleSimulation
 
         ActionQueue = new BattleActionQueue(Events);
 
-        MovementSystem = new MovementSystem(Events, Pathfinder, ActorStates, Actors);
+        MovementSystem = new MovementSystem(Events, ActorStates, Actors);
         PositionSystem = new PositionSystem(Actors, Events);
 
         RangeSystem = new RangeSystem(Actors, lineOfSightChecker);
@@ -145,15 +145,20 @@ public class BattleSimulation
         //      return;
         // }
 
-        if(!ActionQueue.HasCommands())
+        while (ActionQueue.HasCommands())
         {
+            var command = ActionQueue.Dequeue();
+
+            if (!Actors.TryGetActor(command.ActorId, out var actor) || !actor.IsAlive)
+            {
+                PositionSystem.ClearReservation(command.ActorId);
+                continue;
+            }
+
+            Clock.Pause();
+            CommandExecutor.StartCommand(command);
             return;
         }
-
-        var command = ActionQueue.Dequeue();
-
-        Clock.Pause();
-        CommandExecutor.StartCommand(command);
     }
 
     private void TryResumeClock()
@@ -174,6 +179,17 @@ public class BattleSimulation
         }
 
         Clock.Resume();
+    }
+
+    public bool CanAcceptCommand(ActorId actorId)
+    {
+        if (!Actors.TryGetActor(actorId, out var actor)) return false;
+        if (!actor.IsAlive || !actor.IsReady) return false;
+        if (actor.State == ActorState.Stunned) return false;
+        if (ActionQueue.HasQueuedCommand(actorId)) return false;
+        if (CommandExecutor.CurrentActorId == actorId) return false;
+    
+        return true;
     }
 
     private void OnBattleEnded(BattleEndedEvent e)

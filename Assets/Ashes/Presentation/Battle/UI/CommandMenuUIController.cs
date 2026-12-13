@@ -112,18 +112,12 @@ public class CommandMenuUIController : MonoBehaviour
                 return;
             }
         }
-
-        // Fallback if ID is null (Future proofing for Items)
-        // IDK WTF this is for but I'll probably need it at some point
-        // ClearDescription();
-        // NameText.SetText(e.DisplayText);
-        // DescriptionText.SetText(e.Description);
     }
 
     private void OnMenuSelectionClosed(MenuSelectionClosedEvent e)
     {
         ClearDescription();
-        DescriptionPanel.SetActive(false);
+        if (DescriptionPanel != null) DescriptionPanel.SetActive(false);
     }
 
     private void PopulateDescription(AbilityTemplateSO abilitySO)
@@ -180,6 +174,7 @@ public class CommandMenuUIController : MonoBehaviour
         if (simulation != null && simulation.Events != null)
         {
             simulation.Events.Unsubscribe<MenuOptionHoveredEvent>(OnMenuOptionHovered);
+            simulation.Events.Unsubscribe<MenuSelectionClosedEvent>(OnMenuSelectionClosed);
         }
     }
 }

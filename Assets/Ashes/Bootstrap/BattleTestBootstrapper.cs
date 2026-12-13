@@ -17,7 +17,6 @@ public class BattleTestBootstrapper : MonoBehaviour
 
     [Header("Prefabs")]
     public GameObject ActorViewPrefab;
-    public GameObject CursorViewPrefab;
 
     [Header("Core")]
     BattleEventBus eventBus;
@@ -41,10 +40,6 @@ public class BattleTestBootstrapper : MonoBehaviour
         if (ScenarioTester != null && ScenarioTester.IsEnabled)
         {
             RunScenarioTest();
-        }
-        else
-        {
-            RunEncounterTest();
         }
     }
 
@@ -100,13 +95,6 @@ public class BattleTestBootstrapper : MonoBehaviour
 
         eventBus.Subscribe<ActorRegisteredEvent>(OnActorRegistered);
         eventBus.Subscribe<BattleEndedEvent>(OnBattleEnded);
-
-        /// OLD CURSOR ///
-        /// ////////// ///
-        
-        // var cursorViewObj = Instantiate(CursorViewPrefab);
-        // cursorViewObj.name = "View_Cursor";
-        // cursorViewObj.GetComponent<CursorView>().Initialize(eventBus);
 
         // 2. PRE-CALCULATE ENCOUNTER DATA FIRST!
         // We must do this before creating the arena so we know exactly how many actors exist.
@@ -180,7 +168,7 @@ public class BattleTestBootstrapper : MonoBehaviour
             SimVector3 targetSpawn = partyBaseLine + (arena.DivisionAxis * formationOffsets[i] * partySpacing);
             targetSpawn = mapValidator.GetNearestValidPosition(targetSpawn, 4f);
 
-            var actor = new BattleActor(new ActorId(nextActorId), roster[i].CharacterName, roster[i].BaseStats, targetSpawn, 1.0f, ActorFaction.Party);
+            var actor = new BattleActor(new ActorId(nextActorId), roster[i].CharacterName, roster[i].BaseStats.CloneForBattle(), targetSpawn, 1.0f, ActorFaction.Party);
 
             // ALWAYS give the party a basic attack
             actor.Abilities.UnlockAbility(new BasicAttackAbility());
@@ -299,65 +287,8 @@ public class BattleTestBootstrapper : MonoBehaviour
         if (CameraController != null) CameraController.Initialize();
         if (InputManager != null) InputManager.Initialize(controller, CameraController);
         if (UIManager != null) UIManager.Initialize(simulation, controller, AbilityDatabase);
-        if (WorldUIManager != null) WorldUIManager.Initialize(simulation, CameraController.Cam);
+        if (WorldUIManager != null && CameraController != null) WorldUIManager.Initialize(simulation, CameraController.Cam);
         if (VFXManager != null) VFXManager.Initialize(simulation, controller);
-    }
-
-    public void RunEncounterTest()
-    {
-        // eventBus = new BattleEventBus();
-        
-        // // 1. CREATE PERSISTENT PARTY FIRST (So we have an inventory to inject!)
-        // PartyManager globalPartyManager = new PartyManager();
-        // var cecilStats = new CharacterStats(new CoreAttributes { Strength = 15, Aether = 15, Vitality = 20, Agility = 10, Speed = 10, MoveDistance = 10 });
-        // globalPartyManager.AddMemberToParty(new PartyMemberData("Paladin_01", "Cecil", cecilStats));
-        
-        // // Give Cecil 5 Potions to test the ItemSelectionState
-        // globalPartyManager.Inventory.AddItem("Potion", 5);
-
-        // // Create losChecker
-        // ILineOfSightChecker losChecker = new UnityLineOfSightAdapter(obstacleLayer);
-
-        // // 2. INITIALIZE SIMULATION (Injecting the inventory!)
-        // simulation = new BattleSimulation(eventBus, globalPartyManager.Inventory, navMeshPathfinder, losChecker);
-        // debugSystem = new BattleDebugSystem(eventBus, simulation.Actors);
-
-        // // 3. SUBSCRIBE TO REGISTRATION EVENT
-        // eventBus.Subscribe<ActorRegisteredEvent>(OnActorRegistered);
-        // eventBus.Subscribe<BattleEndedEvent>(OnBattleEnded);
-
-        // var cursorViewObj = Instantiate(CursorViewPrefab);
-        // cursorViewObj.name = "View_Cursor";
-        // cursorViewObj.GetComponent<CursorView>().Initialize(eventBus);
-
-        // // 4. CREATE ENCOUNTER DATA
-        // EncounterData testEncounter = new EncounterData();
-        // testEncounter.EnemyIds.Add("Goblin_01");
-        // testEncounter.EnemyIds.Add("Goblin_01");
-        // testEncounter.EnemyIds.Add("Goblin_01");
-
-        // // 5. SIMULATE OVERWORLD COLLISION & RUN SPAWNER
-        // SimVector3 fakePlayerPos = new SimVector3(0, 0, -4f); 
-        // SimVector3 fakePlayerFacingDir = new SimVector3(0, 0, 1f); 
-
-        // IMapValidator mapValidator = new UnityNavMeshValidator();
-        // IEnemyDatabase mockDB = new MockEnemyDatabase();
-        // EncounterSpawner spawner = new EncounterSpawner();
-        
-        // spawner.SetupEncounter(fakePlayerPos, fakePlayerFacingDir, globalPartyManager, mockDB, testEncounter, simulation, mapValidator);
-
-        // // 6. INITIALIZE CONTROLLER & UI
-        // var playerBuilder = new BattleCommandBuilder();
-
-        // // Controller now takes the PartyManager and handles roster lookups internally
-        // controller = new PlayerTurnController(simulation, playerBuilder, globalPartyManager); 
-
-        // if (inputManager != null) inputManager.Initialize(controller);
-        // if (battleMenuUI != null) battleMenuUI.Initialize(controller);
-        // if (battleFeedbackUI != null) battleFeedbackUI.Initialize(simulation);
-
-        // // 7. SUBSCRIBE TO GAMEPLAY EVENTS
-        // eventBus.Subscribe<ActorReadyEvent>(OnActorReady);
     }
 
     private void OnBattleEnded(BattleEndedEvent e)

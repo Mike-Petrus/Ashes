@@ -1,0 +1,23 @@
+{
+    "name": "Ashes.Presentation",
+    "rootNamespace": "",
+    "references": [
+        "GUID:a96b38c9fcadc57439ed75887516f4e6",
+        "GUID:74629186dc0847c4fad907d45940b96d",
+        "GUID:b1b4f47a79ae7d14faf6dd25fb6c5063",
+        "GUID:8e77f3542e4e47544b6073575014c280",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f",
+        "GUID:2bafac87e7f4b9b418d9448d219b01ab",
+        "GUID:75469ad4d38634e559750d17036d5f7c",
+        "GUID:15fc0a57446b3144c949da3e2b9737a9"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

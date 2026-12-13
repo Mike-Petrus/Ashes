@@ -19,6 +19,12 @@ public class WaitStep : CommandStep
         context.Events.Publish(new ATBChangeRequestEvent(actorId, 0.50f, false));
     }
 
+    public override void Cancel()
+    {
+        context?.Events.Unsubscribe<ATBRequestCompletedEvent>(OnATBRequestCompleted);
+        base.Cancel();
+    }
+
     private void OnATBRequestCompleted(ATBRequestCompletedEvent e)
     {
         if (e.ActorId != actorId)

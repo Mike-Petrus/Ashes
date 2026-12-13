@@ -157,7 +157,7 @@ public class RootMenuPhase2State : IInputState, IMenuState
             if (!req.MeetsRequirement(context.ActiveActorId.Value, context.Simulation.BattleContext))
             {
                 canAttack = false;
-                return;
+                break;
             }
         }
 

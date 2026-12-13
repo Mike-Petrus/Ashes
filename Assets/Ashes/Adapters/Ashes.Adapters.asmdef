@@ -1,0 +1,17 @@
+{
+    "name": "Ashes.Adapters",
+    "rootNamespace": "",
+    "references": [
+        "GUID:a96b38c9fcadc57439ed75887516f4e6",
+        "GUID:74629186dc0847c4fad907d45940b96d"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

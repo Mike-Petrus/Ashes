@@ -51,6 +51,8 @@ public class PositionSystem
 
     public bool IsSpaceOccupied(SimVector3 targetPosition, float targetRadius, ActorId movingActor)
     {
+        // Change to GetAliveActors if we want to clear the space and force resurrection in a new space
+        // Or use GetAliveActorsByFaction if we want to only free up dead enemies and preserve allies
         foreach (var actor in actors.GetAllActors())
         {
             if (actor.Id.Equals(movingActor))

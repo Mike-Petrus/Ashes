@@ -4,7 +4,6 @@ using System.Linq;
 public class MovementSystem : IBattleSystem
 {
     private BattleEventBus events;
-    private IPathfinder pathfinder;
     private ActorStateSystem actorStates;
     private ActorRegistry actors;
 
@@ -16,10 +15,9 @@ public class MovementSystem : IBattleSystem
 
     private const float MoveDuration = 1.0f; // Global battle speed
 
-    public MovementSystem(BattleEventBus eventBus, IPathfinder paths, ActorStateSystem states, ActorRegistry actorRegistry)
+    public MovementSystem(BattleEventBus eventBus, ActorStateSystem states, ActorRegistry actorRegistry)
     {
         events = eventBus;
-        pathfinder = paths;
         actorStates = states;
         actors = actorRegistry;
 
@@ -28,23 +26,23 @@ public class MovementSystem : IBattleSystem
 
     private void OnMoveRequest(MoveRequestEvent e)
     {
-        var actor = actors.GetActor(e.ActorId);
-        var path = pathfinder.FindPath(e.Start, e.Destination, actor.Radius);
+        var path = e.CachedPath;
 
+        // No valid multi-point path (e.g. 0-distance move or already at destination) -> finish cleanly without clipping
         if (path == null || path.Count < 2)
         {
-            path = new List<SimVector3> {e.Start, e.Destination };
+            actorStates.SetState(e.ActorId, ActorState.Idle);
+            events.Publish(new MoveCompletedEvent(e.ActorId));
+            return;
         }
 
-        var moveState = new MovementState
+        activeMoves[e.ActorId] = new MovementState
         {
             ActorId = e.ActorId,
             Waypoints = path,
             CurrentIndex = 0,
             Progress = 0f
         };
-
-        activeMoves[e.ActorId] = moveState;
 
         actorStates.SetState(e.ActorId, ActorState.Moving);
     }

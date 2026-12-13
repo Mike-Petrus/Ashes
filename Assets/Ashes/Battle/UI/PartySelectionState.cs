@@ -50,7 +50,15 @@ public class PartySelectionState : IInputState
                 break;
 
             case InputButton.Confirm:
-                context.ActiveActorId = context.PartyActorIds[currentIndex];
+                ActorId chosenId = context.PartyActorIds[currentIndex];
+                
+                if (!context.Simulation.CanAcceptCommand(chosenId))
+                {
+                    context.Simulation.Events.Publish(new PlayerFeedbackEvent("Actor is not ready!"));
+                    return;
+                }
+
+                context.ActiveActorId = chosenId;
                 context.Builder.BeginCommand(context.ActiveActorId.Value);
                 context.ChangeState(new RootMenuPhase1State());
                 break;

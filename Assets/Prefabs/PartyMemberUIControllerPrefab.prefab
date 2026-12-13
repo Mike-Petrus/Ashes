@@ -54,16 +54,11 @@ MonoBehaviour:
   MPText: {fileID: 6898178415600875342}
   ATBSlider: {fileID: 2597428575493373676}
   BackgroundImage: {fileID: 2224013915926765769}
-  NormalColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.8}
-  HoverColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.9}
-  ActiveCommandColor: {r: 0.1, g: 0.3, b: 0.6, a: 0.9}
+  ATBFillImage: {fileID: 2188537936993885062}
   VisualRoot: {fileID: 7327930163078922428}
   HoverPopOutX: 20
   ActivePopOutX: 35
   SlideSpeed: 15
-  ATBFillImage: {fileID: 2188537936993885062}
-  ATBNormalColor: {r: 1, g: 0, b: 0, a: 1}
-  ATBReadyColor: {r: 0, g: 1, b: 0, a: 1}
 --- !u!1 &1834758236804158653
 GameObject:
   m_ObjectHideFlags: 0
@@ -478,7 +473,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -504,7 +499,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 0}
   m_FillRect: {fileID: 7980696470692126072}
   m_HandleRect: {fileID: 0}

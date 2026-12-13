@@ -179,6 +179,9 @@ public class EffectPipeline : IBattleSystem
             return;
         }
 
+        // Resolve duration once up front so OverrideDuration == 0 uses DefaultDuration
+        float finalDuration = statusEffect.OverrideDuration > 0f ? statusEffect.OverrideDuration : template.DefaultDuration;
+
         // 2. Stacking Rule: Strongest Power/Duration overwrites
         ActiveStatus existingStatus = target.ActiveStatuses.Find(s => s.StatusId == statusEffect.StatusId);
 
@@ -225,7 +228,7 @@ public class EffectPipeline : IBattleSystem
             {
                 return;
             } 
-            if (statusEffect.Power == existingStatus.Power && statusEffect.OverrideDuration <= existingStatus.DurationLeft)
+            if (statusEffect.Power == existingStatus.Power && finalDuration <= existingStatus.DurationLeft)
             {
                 return;
             }
@@ -236,7 +239,7 @@ public class EffectPipeline : IBattleSystem
         }
 
         // 3. Create the new Active Status
-        var activeStatus = new ActiveStatus(template, statusEffect.OverrideDuration, statusEffect.Power, context.SourceId);
+        var activeStatus = new ActiveStatus(template, finalDuration, statusEffect.Power, context.SourceId);
         target.ActiveStatuses.Add(activeStatus);
 
         // 4. Apply modifiers (Haste, Slow, Protect, etc.)

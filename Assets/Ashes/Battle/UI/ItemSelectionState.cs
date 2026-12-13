@@ -11,10 +11,13 @@ public class ItemSelectionState : IInputState, IMenuState
     private List<string> menuOptions = new();
     private List<KeyValuePair<string, int>> inventorySnapshot = new();
 
-    private int columns = 3; // TODO: Decide final grid size
+    private int columns = 1; // Define our grid size. TODO: Decide final size later NOTE: Probably 3, but for now use 1
 
     public void Enter(PlayerTurnController context)
     {
+        menuOptions.Clear();
+        inventorySnapshot.Clear();
+        
         // 1. Get the current consumables from the PartyManager
         var consumables = context.Party.Inventory.GetConsumables();
         
@@ -86,7 +89,7 @@ public class ItemSelectionState : IInputState, IMenuState
 
                 if (CurrentIndex < minInRow)
                 {
-                    CurrentIndex += maxInRow; // Wrap to right
+                    CurrentIndex = maxInRow; // Wrap to right
                 }
                 break;
 
@@ -150,7 +153,7 @@ public class ItemSelectionState : IInputState, IMenuState
             if (!req.MeetsRequirement(context.ActiveActorId.Value, context.Simulation.BattleContext))
             {
                 canCast = false;
-                return;
+                break;
             }
         }
 

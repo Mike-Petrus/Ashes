@@ -132,4 +132,30 @@ public class CharacterStats
             statList.RemoveAll(mod => mod.Source == source);
         }
     }
+
+    public CharacterStats CloneForBattle()
+    {
+        var clonedAttributes = new CoreAttributes
+        {
+            Strength = BaseStats.Strength,
+            Aether = BaseStats.Aether,
+            Vitality = BaseStats.Vitality,
+            Agility = BaseStats.Agility,
+            Speed = BaseStats.Speed,
+            MoveDistance = BaseStats.MoveDistance
+        };
+    
+        var copy = new CharacterStats(clonedAttributes)
+        {
+            CurrentHP = this.CurrentHP,
+            CurrentMP = this.CurrentMP
+        };
+    
+        foreach (var kvp in ElementalAffinities)
+        {
+            copy.ElementalAffinities[kvp.Key] = kvp.Value;
+        }
+    
+        return copy;
+    }
 }

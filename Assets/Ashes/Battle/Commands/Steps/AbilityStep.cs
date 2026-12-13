@@ -5,6 +5,7 @@ public class AbilityStep : CommandStep
     private TargetInfo targetInfo;
 
     public TargetInfo TargetInfo => targetInfo;
+    public Ability Ability => ability;
 
     public AbilityStep(ActorId sourceId, Ability ability, TargetInfo targetInfo)
     {
@@ -18,9 +19,7 @@ public class AbilityStep : CommandStep
         base.Start(ctx);
 
         // LATE VALIDATION : occurs at execution rather than command input
-        bool isValid = ValidateTarget();
-
-        if (!isValid)
+        if (!ValidateRequirements() || !ValidateTarget())
         {
             MutateToWaitStep();
             IsFinished = true;
@@ -48,23 +47,26 @@ public class AbilityStep : CommandStep
         base.Cancel();
     }
 
+    private bool ValidateRequirements()
+    {
+       foreach (var req in ability.Requirements)
+       {
+           if (!req.MeetsRequirement(sourceId, context)) return false;
+       }
+
+       return true;
+    }
+
     private bool ValidateTarget()
     {
-        if (targetInfo.Mode == TargetingMode.PointAoE)
-        {
-            return true;
-        }
+        if (targetInfo.Mode == TargetingMode.PointAoE) return true;
 
         // 1. If actor-targeted ability then check that actor is still alive
         if (targetInfo.TargetActor.HasValue)
         {
-            var targetActor = context.Actors.GetActor(targetInfo.TargetActor.Value);
+            if (!context.Actors.TryGetActor(targetInfo.TargetActor.Value, out var targetActor)) return false;
 
-            // TODO: check ability.CanTargetDead e.g. Resurrection
-            if (targetActor == null || !targetActor.IsAlive)
-            {
-                return false;
-            }
+            if (ability.CanTargetDead ? targetActor.IsAlive : !targetActor.IsAlive) return false;
         }
 
         // 2. Ask RangeSystem if target is currently in range

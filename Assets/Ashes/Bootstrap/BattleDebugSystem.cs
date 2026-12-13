@@ -25,6 +25,7 @@ public class BattleDebugSystem
         events.Subscribe<ResourceConsumedEvent>(OnResourceConsumed);
         events.Subscribe<ActorRegisteredEvent>(OnActorRegistered);
         events.Subscribe<ActorRemovedEvent>(OnActorRemoved);
+        events.OnOverflowDetected += msg => Debug.LogError(msg);
     }
 
     private void OnActorReady(ActorReadyEvent e)

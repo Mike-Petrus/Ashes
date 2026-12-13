@@ -352,7 +352,7 @@ public class TargetingActorState : IInputState
             return;
         }
 
-        if (currentTargetIndex < 0 && !initialSnap)
+        if (currentTargetIndex < 0)
         {
             currentTargetIndex = 0;
         }

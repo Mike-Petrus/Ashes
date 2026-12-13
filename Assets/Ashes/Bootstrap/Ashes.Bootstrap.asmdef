@@ -1,0 +1,19 @@
+{
+    "name": "Ashes.Bootstrap",
+    "rootNamespace": "",
+    "references": [
+        "GUID:a96b38c9fcadc57439ed75887516f4e6",
+        "GUID:74629186dc0847c4fad907d45940b96d",
+        "GUID:b1b4f47a79ae7d14faf6dd25fb6c5063",
+        "GUID:151256bf0c6fa4f4c816cc08dbd821f6"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -11,6 +11,8 @@ public class TargetingMoveState : IInputState
 
     public void Enter(PlayerTurnController context)
     {
+        context.SelectedAbility = null;
+
         if (!savedCursorPosition.HasValue)
         {
             var activeActor = context.Simulation.Actors.GetActor(context.ActiveActorId.Value);
@@ -102,10 +104,13 @@ public class TargetingMoveState : IInputState
         // Validate standard move (generates the strict path)
         isTargetingValidSpace = TargetingUtility.TryValidateStandardMove(context, context.CurrentCursorPosition, out currentPath, out currentErrorMessage);
 
-        if (currentPath != null & currentPath.Count > 0)
+        if (isTargetingValidSpace && currentPath != null && currentPath.Count > 0)
         {
-            SimVector3 lastValidPoint = currentPath[currentPath.Count - 1];
-            context.UpdateGhostPreview(true, lastValidPoint);
+            context.UpdateGhostPreview(true, currentPath[currentPath.Count - 1]);
+        }
+        else
+        {
+            context.UpdateGhostPreview(false);
         }
 
         // Unified Hub Call. 
